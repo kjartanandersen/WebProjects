@@ -36,18 +36,7 @@ const defaultState: BoardState = {
 };
 
 function loadState(): BoardState {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return defaultState;
-    const parsed = JSON.parse(raw) as BoardState;
-    // very light sanity check
-    if (!parsed?.columns?.planned || !parsed?.columns?.ongoing || !parsed?.columns?.finished) {
-      return defaultState;
-    }
-    return parsed;
-  } catch {
-    return defaultState;
-  }
+  return defaultState;
 }
 
 function saveState(state: BoardState) {
@@ -83,6 +72,7 @@ function ColumnDroppable({
 function Board() {
   const [state, setState] = useState<BoardState>(() => loadState());
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
+  const [activeColumnId, SetActiveColumnId] = useState<ColumnId | null>(null);
   
   const [dataLoaded, setDataLoaded] = useState<boolean>(false);
 
@@ -103,7 +93,7 @@ function Board() {
     });
 
     if (!response.ok) {
-      throw new Error('Adding Card Failed!');
+      throw new Error('Getting Cards Failed!');
     }
 
     const result: BoardState = await response.json();
@@ -146,12 +136,33 @@ function Board() {
     setNewNote("");
   }
 
-  function deleteCard(cardId: string) {
+  async function deleteCard(cardId: string) {
+
+    try {
+      const response = await fetch(`http://127.0.0.1:3000/api/cards/${ cardId }`, {
+      method: "DELETE",
+      headers: {
+          'Content-Type' : 'application/json'
+      }
+    });
+    if (!response.ok) {
+      throw new Error(`Response status: ${ response.status }`);
+    }
+
+
+    } catch (error) {
+      console.error(error);
+      return;
+    }
+
     setState((prev) => {
       const fromCol = findColumnIdByCardId(prev, cardId);
       if (!fromCol) return prev;
 
       const { [cardId]: _, ...restCards } = prev.cards;
+      
+      
+      
 
       return {
         ...prev,
@@ -179,12 +190,12 @@ function Board() {
     
     const activeId = String(active.id);
     const overId = String(over.id);
-    console.log(activeId);
 
     // If we're over a column container, just move to end of that column.
     if (overId.startsWith("col:")) {
       
       const overCol = overId.replace("col:", "") as ColumnId;
+      SetActiveColumnId(overCol);
       setState((prev) => moveCardToColumn(prev, activeId, overCol));
       return;
     }
@@ -193,12 +204,39 @@ function Board() {
     setState((prev) => moveCardOverCard(prev, activeId, overId));
   }
 
-  function onDragEnd(e: DragEndEvent) {
+  async function onDragEnd(e: DragEndEvent) {
+    
+    const { active, over } = e;
+    if (!over || !activeColumnId) return;
+    
+    const overColumn = String(activeColumnId);
+    const activeCard = String(active.id);
+
+    console.log(overColumn);
+    console.log(activeCard);
+    
+    const body = {
+      columnId: overColumn
+    };
+
+    try {
+      const response = await fetch(`http://127.0.0.1:3000/api/cards/${ activeCard }`, {
+      method: "PUT",
+      headers: {
+          'Content-Type' : 'application/json'
+      },
+      body: JSON.stringify(body),
+    });
+    if (!response.ok) {
+      throw new Error(`Response status: ${ response.status }`);
+    }
+    } catch (error) {
+      console.error(error);
+      return;
+    }
+    
     setActiveCardId(null);
-
-    const { over } = e;
-
-    if (!over) return;
+    SetActiveColumnId(null);
 
   }
 

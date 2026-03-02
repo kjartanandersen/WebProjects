@@ -56,14 +56,20 @@ const cardsStmt = `
 `;
 
 
+/***********************************
+ *                                 *
+ *        REST Operations          *
+ *                                 *
+ ***********************************/
+
 app.get('/api/cards', (req, res) => {
 
   try {
     const stmt = db.prepare(cardsStmt).all();
-    console.log(stmt);
+
 
     const colStmt = db.prepare('SELECT ID FROM Column').all().map(row => row.ID);
-    console.log(colStmt);
+
 
     const columns = {};
     const cards = {};
@@ -108,8 +114,7 @@ app.post('/api/cards', (req, res) => {
     description: req.body.description,
     columnName: req.body.columnName
   };
-  
-  console.log(card);
+
 
   try {
     const stmt = db.prepare('INSERT INTO Card (ID, TASK, DESCRIPTION, COLUMN_ID, CREATED_AT) VALUES (?, ?, ?,?, CURRENT_TIMESTAMP)');
@@ -118,12 +123,53 @@ app.post('/api/cards', (req, res) => {
     res.status(201).json(card);
   } catch (error) {
     
-    res.status(500).json({"error": "Error"});
+    res.status(500).json({"error": error});
+  }
+  
+});
+
+const deleteCardStmt = `DELETE FROM Card WHERE ID = ?`;
+
+app.delete('/api/cards/:id', (req, res) => {
+  try {
+    const cardId = req.params.id;
+    const info = db.prepare(deleteCardStmt).run(cardId);
+
+    res.status(200).json({"status": "Deleted Successfully!"});
+    
+  } catch (error) {
+    res.status(500).json({"error": error});
   }
 
 
-  
+}); 
+
+const updateCardStmt = `UPDATE Card SET COLUMN_ID = ? WHERE ID = ?`;
+
+app.put('/api/cards/:id', (req, res) => {
+
+  const cardId = req.params.id;
+  const updatedData = req.body;
+
+  try {
+    
+    const info = db.prepare(updateCardStmt).run(updatedData.columnId, cardId);
+
+    res.status(200).json(updatedData);
+
+  } catch (error) {
+    
+    console.error(error);
+    res.status(500).json({"message": error});
+  }
+
 });
+
+/***********************************
+ *                                 *
+ *  Listen and shutdown functions  *
+ *                                 *
+ ***********************************/
 
 var server = app.listen(port, hostname, () => {
   console.log(`Listening on PORT: ${port} with HOSTNAME: ${hostname}`);
