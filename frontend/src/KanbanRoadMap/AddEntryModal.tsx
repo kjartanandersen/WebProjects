@@ -10,9 +10,7 @@ export default function AddEntryModal({ handleClose, setState }: { handleClose: 
   const stopProp = (event: React.MouseEvent<HTMLDivElement>) => {
     event.stopPropagation();
   }
-
-
-
+  
   async function addCard(formData: FormData) {
     setIsWaiting(true);
     const task = formData.get("task")?.toString() as string;
@@ -57,6 +55,7 @@ export default function AddEntryModal({ handleClose, setState }: { handleClose: 
 
     } catch (error) {
         console.error("Error: ", error);
+        setIsWaiting(false);
     }
     finally {
         setIsWaiting(false);
@@ -69,18 +68,18 @@ export default function AddEntryModal({ handleClose, setState }: { handleClose: 
     
     <div onClick={handleClose} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
     {/* Modal Container */}
-    <div onClick={stopProp} className=" flex flex-col w-9/12  p-6 bg-gray-800 rounded-xl shadow-2xl">
+    <div onClick={stopProp} className=" flex flex-col w-2/6  p-6 bg-gray-800 rounded-xl shadow-2xl">
         <div className="flex items-center justify-between mb-4">
             <h3 className="text-xl font-semibold text-white">Add Task</h3>
             <button onClick={handleClose} className="text-gray-400 hover:text-gray-600">✕</button>
         </div>
         <form action={addCard} className="flex flex-col">
             <div>
-                <input name="task" className="rounded-md p-1 m-3   bg-black text-white" type="text" placeholder="Task"></input>
+                <input name="task" className="w-3/4 rounded-md p-1 m-3   bg-black text-white" type="text" placeholder="Task"></input>
             </div>
             <br />
             <div>
-                <textarea  className="rounded-md p-1 m-3 bg-black text-white" placeholder="Description" name="description" rows={4} cols={40} ></textarea>
+                <textarea  className="w-3/4 rounded-md p-1 m-3 bg-black text-white" placeholder="Description" name="description" rows={4} cols={40} ></textarea>
             </div>
             <div>
                 <select name="column" className="bg-black rounded-2xl p-2">

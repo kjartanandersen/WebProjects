@@ -19,9 +19,11 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import WebFont from 'webfontloader';
 
 import type { BoardState, ColumnId, Card } from "./types";
 import AddEntryModal from "./AddEntryModal";
+import border from '../assets/images/border/textborderw.png';
 
 
 const STORAGE_KEY = "engine_roadmap_board_v1";
@@ -100,41 +102,33 @@ function Board() {
     
     setState(result);
     
-    return result;
+    
 
 
 
   } catch (error) {
       console.error(error);
-      return defaultState;
     }
   };
 
   useEffect(() => {
     if (!dataLoaded) {
       fetchData();
+      setDataLoaded(true);
+      saveState(state);
+
+      WebFont.load({
+        google: {
+          families: ['Jersey 10']
+        }
+      });
+    
     }
     
-    saveState(state);
-  }, []);
+  }, [dataLoaded, state]);
 
   const allColumns = useMemo(() => (["planned", "ongoing", "finished"] as ColumnId[]), []);
-
-  const [newTitle, setNewTitle] = useState("");
-  const [newNote, setNewNote] = useState("");
-  const [newColumn, setNewColumn] = useState<ColumnId>("planned");
   const [addModal, setAddModal] = useState<boolean>(false);
-  
-
-  function addCard() {
-    const title = newTitle.trim();
-    if (!title) return;
-
-    
-
-    setNewTitle("");
-    setNewNote("");
-  }
 
   async function deleteCard(cardId: string) {
 
@@ -160,9 +154,6 @@ function Board() {
       if (!fromCol) return prev;
 
       const { [cardId]: _, ...restCards } = prev.cards;
-      
-      
-      
 
       return {
         ...prev,
@@ -304,10 +295,6 @@ function Board() {
     };
   }
 
-  function resetBoard() {
-    setState(defaultState);
-  }
-
   function btnAddModal() {
     
       setAddModal(!addModal)
@@ -330,53 +317,17 @@ function Board() {
     {addModal && <AddEntryModal handleClose={addModalOnClick} setState={setState}  />} 
     <div>
       <div style={styles.page} >
-        <header style={styles.header}>
-          <div>
-            <h1 style={styles.h1}>Game Engine Roadmap</h1>
-            <p style={styles.sub}>
-              Add tasks and drag cards between columns. Saved to localStorage.
-            </p>
-          </div>
-          <button style={styles.secondaryBtn} onClick={resetBoard} title="Clear local board state">
-            Reset
-          </button>
+        <header style={styles.ugeHeader}>
+          
+          <h1 style={styles.ugeHeaderH1}>Uge Engine Roadmap</h1>
+          <p style={styles.sub}>
+            Add tasks and drag cards between columns.
+          </p>
+          
         </header>
 
         
-        <button className=" bg-gray-600 hover:cursor-pointer rounded-md p-1.5" onClick={btnAddModal}>Add Task</button>
-        { /*
-        
-        <section style={styles.composer}>
-          <input
-            style={styles.input}
-            placeholder="Task title (e.g., 'Add Vulkan descriptor cache')"
-            value={newTitle}
-            onChange={(e) => setNewTitle(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") addCard();
-            }}
-          />
-          <input
-            style={styles.input}
-            placeholder="Optional note (e.g., links, constraints, acceptance criteria)"
-            value={newNote}
-            onChange={(e) => setNewNote(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") addCard();
-            }}
-          />
-          <select style={styles.select} value={newColumn} onChange={(e) => setNewColumn(e.target.value as ColumnId)}>
-            <option value="planned">Planned</option>
-            <option value="ongoing">Ongoing</option>
-            <option value="finished">Finished</option>
-          </select>
-          <button style={styles.primaryBtn} onClick={addCard}>
-            Add
-          </button>
-        </section>
-        
-        */ }
-        
+        <button className=" bg-gray-600 hover:cursor-pointer rounded-md p-1.5 my-2" onClick={btnAddModal}>Add Task</button>
 
         <DndContext
           sensors={sensors}
@@ -391,20 +342,21 @@ function Board() {
               const items = col.cardIds;
 
               return (
-                
-                <SortableContext items={items} key={colId}>
-                  <ColumnDroppable columnId={col.id}>
-                    <h3>{col.title}</h3>
-                    {items.map((cardId) => (
-                      <CardItem
-                        key={cardId}
-                        card={state.cards[cardId]}
-                        onDelete={() => deleteCard(cardId)}
-                      />
-                    ))}
-                    {items.length === 0 && <div style={styles.empty}>Drop here</div>}
-                  </ColumnDroppable>
-              </SortableContext>
+                <div style={styles.borderImage} className="p-5 bg-black">
+                  <SortableContext items={items} key={colId}>
+                    <ColumnDroppable columnId={col.id}>
+                      <h3>{col.title}</h3>
+                      {items.map((cardId) => (
+                        <CardItem
+                          key={cardId}
+                          card={state.cards[cardId]}
+                          onDelete={() => deleteCard(cardId)}
+                        />
+                      ))}
+                      {items.length === 0 && <div style={styles.empty}>Drop here</div>}
+                    </ColumnDroppable>
+                </SortableContext>
+              </div>
               );
             })}
           </main>
@@ -454,8 +406,22 @@ function CardItem({ card, onDelete }: { card: Card; onDelete: () => void }) {
 
 const styles: Record<string, React.CSSProperties> = {
   page: { maxWidth: 1100, margin: "0 auto", padding: 16, fontFamily: "system-ui, sans-serif" },
-  header: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, marginBottom: 14 },
-  h1: { margin: 0, fontSize: 28, color: 'rgb(255, 255, 255)' },
+  ugeHeader: { 
+    display: "flex",
+    flexDirection: "column"
+
+   },
+  
+  ugeHeaderH1: { 
+    display: "flex",
+    justifyContent: "center",
+    fontSize: "80px",
+    padding: "0",
+    fontFamily: `"Jersey 10", sans-serif`,
+    
+
+
+   },
   sub: { margin: "6px 0 0", opacity: 0.75 },
   composer: { display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 },
   input: { padding: "10px 12px", minWidth: 260, flex: "1 1 260px", borderRadius: 10, border: "1px solid #ddd" },
@@ -475,7 +441,7 @@ const styles: Record<string, React.CSSProperties> = {
   cardTitle: { fontWeight: 650 },
   cardNote: { marginTop: 6, opacity: 0.85, fontSize: 13, whiteSpace: "pre-wrap" },
   cardMeta: { marginTop: 8, fontSize: 11, opacity: 0.6 },
-  iconBtn: { border: "1px solid #eee", background: "#fff", borderRadius: 10, padding: "2px 8px", cursor: "pointer" },
+  iconBtn: { color: "white", border: "1px solid #eee", background: "#666", borderRadius: 10, padding: "2px 8px", cursor: "pointer" },
   dragOverlay: {
     position: "fixed",
     left: 16,
@@ -484,8 +450,17 @@ const styles: Record<string, React.CSSProperties> = {
     pointerEvents: "none",
     opacity: 0.95,
   },
+  borderImage: {
+    border: "16px solid transparent",
+    borderImageSource: `url(${border})`,
+    borderImageSlice: "16",
+    
+    boxShadow: "8px 16px 0px #000",
+    display: "inline-block",
+    backgroundColor: "#800F"
+  }
 };
 
-export default function KanbanRoadmap() {
+export default function UgeRoadMap() {
   return <Board />;
 }

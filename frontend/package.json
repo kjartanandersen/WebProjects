@@ -11,9 +11,11 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.18",
+    "@types/webfontloader": "^1.6.38",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "tailwindcss": "^4.1.18"
+    "tailwindcss": "^4.1.18",
+    "webfontloader": "^1.6.28"
   },
   "devDependencies": {
     "@dnd-kit/core": "^6.3.1",
